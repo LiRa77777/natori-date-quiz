@@ -1,5 +1,4 @@
 const ACCOUNT = "sana_natori";
-const HASHTAG = "#名取がおはようする時絵がついてくる";
 const QUESTION_COUNT = 10;
 
 const startScreen = document.getElementById("start-screen");
@@ -87,8 +86,7 @@ async function loadPosts() {
         && post.date >= period.start && post.date <= period.end;
       const imageOK = isValidHttpUrl(post.imageUrl);
       const accountOK = !post.account || post.account.replace(/^@/, "") === ACCOUNT;
-      const tagOK = !post.hashtag || post.hashtag === HASHTAG;
-      return dateOK && imageOK && accountOK && tagOK;
+      return dateOK && imageOK && accountOK;
     });
 
     const status = document.getElementById("data-status");
