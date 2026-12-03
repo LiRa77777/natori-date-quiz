@@ -78,9 +78,9 @@ async function loadPosts() {
 
   try {
     const response = await fetch(`posts.json?v=${Date.now()}`, { cache: "no-store" });
-    if (!response.ok) throw new Error(`posts.json の読み込みに失敗しました (${response.status})`);
+    if (!response.ok) throw new Error(`問題データの読み込みに失敗しました。`);
     const data = await response.json();
-    if (!Array.isArray(data)) throw new Error("posts.json の形式が正しくありません（配列にしてください）。");
+    if (!Array.isArray(data)) throw new Error("問題データに不具合があります。");
 
     eligiblePosts = data.map(normalizePost).filter(post => {
       const dateOK = /^\d{4}-\d{2}-\d{2}$/.test(post.date)
