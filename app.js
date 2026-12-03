@@ -93,15 +93,15 @@ async function loadPosts() {
 
     const status = document.getElementById("data-status");
     if (eligiblePosts.length >= QUESTION_COUNT) {
-      status.textContent = `${eligiblePosts.length}件の対象投稿を読み込みました。クイズを開始できます。`;
+      status.textContent = ``;
       startButton.disabled = false;
     } else {
-      status.textContent = `対象投稿は${eligiblePosts.length}件です。10問出題するには、期間内の画像付き投稿をあと${QUESTION_COUNT - eligiblePosts.length}件登録してください。`;
+      status.textContent = `期間指定エラーです。作者Xまでご連絡ください。`;
       startButton.disabled = true;
     }
   } catch (error) {
     document.getElementById("data-status").textContent =
-      `${error.message}。READMEの手順でローカルサーバーから起動してください。`;
+      `不明なエラー。作者Xまでご連絡ください。`;
   }
 }
 
@@ -193,10 +193,11 @@ function showResult() {
   resultScreen.classList.remove("hidden");
   document.getElementById("final-score").textContent = correctCount;
   const messages = [
-    [0, 2, "称号：おはツイ初学者"],
+    [0, 2, "称号：おはツイビギナー"],
     [3, 5, "称号：おはツイ中級者"],
-    [6, 8, "称号：おはツイ上級者"],
-    [9, 10, "称号：おはツイマスター"]
+    [6, 7, "称号：おはツイ上級者"],
+    [8, 9, "称号：おはツイマスター"],
+    [10, 10, "称号：おはツイの覇者"]
   ];
   const message = messages.find(([min, max]) => correctCount >= min && correctCount <= max)[2];
   document.getElementById("result-message").textContent = message;
