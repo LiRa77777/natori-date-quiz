@@ -144,13 +144,13 @@ function showQuestion() {
   image.src = question.post.imageUrl;
   image.alt = `第${questionIndex + 1}問の投稿画像`;
 
+  // 回答するまでは元ポストのリンクを無効化
   const sourceLink = document.getElementById("source-link");
-  if (isValidHttpUrl(question.post.postUrl)) {
-    sourceLink.href = question.post.postUrl;
-    sourceLink.classList.remove("hidden");
-  } else {
-    sourceLink.classList.add("hidden");
-  }
+
+  sourceLink.href = "#";
+  sourceLink.classList.add("hidden");
+  sourceLink.setAttribute("aria-disabled", "true");
+  sourceLink.removeAttribute("target");
 
   const choices = document.getElementById("choices");
   choices.replaceChildren();
@@ -185,6 +185,17 @@ function selectAnswer(selectedDate, selectedButton) {
     : `残念！ 正解は ${formatDate(question.answer)} でした。`;
   document.getElementById("score-label").textContent = `正解 ${correctCount}`;
   nextButton.disabled = false;
+
+  // 回答後に元ポストのリンクを有効化
+  const sourceLink = document.getElementById("source-link");
+
+  if (isValidHttpUrl(question.post.postUrl)) {
+    sourceLink.href = question.post.postUrl;
+    sourceLink.target = "_blank";
+    sourceLink.rel = "noopener noreferrer";
+    sourceLink.removeAttribute("aria-disabled");
+    sourceLink.classList.remove("hidden");
+  }
 }
 function showResult() {
   quizScreen.classList.add("hidden");
