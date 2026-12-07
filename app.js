@@ -221,7 +221,8 @@ function shareResultOnX() {
   const postText = [
     "おはツイ投稿日当てクイズ",
     scoreText,
-    message
+    message,
+    ""
   ].join("\n");
 
   const intentUrl = new URL("https://twitter.com/intent/tweet");
