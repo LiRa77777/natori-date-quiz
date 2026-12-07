@@ -6,6 +6,7 @@ const quizScreen = document.getElementById("quiz-screen");
 const resultScreen = document.getElementById("result-screen");
 const startButton = document.getElementById("start-button");
 const retryButton = document.getElementById("retry-button");
+const shareXButton = document.getElementById("share-x-button");
 const nextButton = document.getElementById("next-button");
 
 let eligiblePosts = [];
@@ -147,7 +148,7 @@ function showQuestion() {
   // 回答するまでは元ポストのリンクを無効化
   const sourceLink = document.getElementById("source-link");
 
-  sourceLink.href = "#";
+  sourceLink.removeAttribute("href");
   sourceLink.classList.add("hidden");
   sourceLink.setAttribute("aria-disabled", "true");
   sourceLink.removeAttribute("target");
@@ -211,6 +212,28 @@ function showResult() {
   const message = messages.find(([min, max]) => correctCount >= min && correctCount <= max)[2];
   document.getElementById("result-message").textContent = message;
 }
+function shareResultOnX() {
+  const message = document.getElementById("result-message").textContent.trim();
+  const scoreText = `結果：${correctCount}問 / ${QUESTION_COUNT}問正解！`;
+  const gameUrl = new URL(window.location.href);
+  gameUrl.hash = "";
+
+  const postText = [
+    "おはツイ投稿日当てクイズ",
+    scoreText,
+    message,
+    ""
+  ].join("\n");
+
+  const intentUrl = new URL("https://twitter.com/intent/tweet");
+  intentUrl.searchParams.set("text", postText);
+  intentUrl.searchParams.set("url", gameUrl.toString());
+
+  window.open(intentUrl.toString(), "_blank", "noopener,noreferrer");
+}
+
+shareXButton.addEventListener("click", shareResultOnX);
+
 startButton.addEventListener("click", startGame);
 nextButton.addEventListener("click", () => {
   if (!answered) return;
