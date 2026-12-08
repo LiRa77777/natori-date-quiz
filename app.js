@@ -33,7 +33,7 @@ function formatDate(value) {
 function getPeriod() {
   const today = new Date();
   const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-  const start = new Date(2022, 10, 6);
+  const start = new Date(2022, 5, 1);
   return { start: toLocalDateString(start), end: toLocalDateString(end) };
 }
 function shuffle(items) {
@@ -62,6 +62,16 @@ function normalizePost(post) {
     postUrl: String(post.postUrl || "").trim()
   };
 }
+function isMp4Url(value) {
+  try {
+    const url = new URL(value);
+    return url.pathname.toLowerCase().endsWith(".mp4")
+      || url.searchParams.get("format")?.toLowerCase() === "mp4";
+  } catch {
+    return false;
+  }
+}
+
 function isValidHttpUrl(value) {
   try {
     const url = new URL(value);
@@ -135,15 +145,44 @@ function showQuestion() {
     `${((questionIndex + 1) / QUESTION_COUNT) * 100}%`;
 
   const image = document.getElementById("quiz-image");
-  const imageError = document.getElementById("image-error");
-  image.classList.remove("hidden");
-  imageError.classList.add("hidden");
-  image.onerror = () => {
-    image.classList.add("hidden");
-    imageError.classList.remove("hidden");
-  };
-  image.src = question.post.imageUrl;
-  image.alt = `第${questionIndex + 1}問の投稿画像`;
+  const video = document.getElementById("quiz-video");
+  const mediaError = document.getElementById("image-error");
+  const mediaUrl = question.post.imageUrl;
+  const isMp4 = isMp4Url(mediaUrl);
+
+  // 前の問題のメディアとイベントをリセット
+  image.onerror = null;
+  video.onerror = null;
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  image.removeAttribute("src");
+
+  image.classList.add("hidden");
+  video.classList.add("hidden");
+  mediaError.classList.add("hidden");
+
+  if (isMp4) {
+    video.onerror = () => {
+      video.classList.add("hidden");
+      mediaError.classList.remove("hidden");
+    };
+    video.src = mediaUrl;
+    video.classList.remove("hidden");
+    video.load();
+    // muted + playsinline により、対応ブラウザでは自動再生・ループ再生
+    video.play().catch(() => {
+      // ブラウザが自動再生を拒否した場合も、動画自体は表示する
+    });
+  } else {
+    image.onerror = () => {
+      image.classList.add("hidden");
+      mediaError.classList.remove("hidden");
+    };
+    image.src = mediaUrl;
+    image.alt = `第${questionIndex + 1}問の投稿画像`;
+    image.classList.remove("hidden");
+  }
 
   // 回答するまでは元ポストのリンクを無効化
   const sourceLink = document.getElementById("source-link");
