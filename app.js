@@ -261,7 +261,7 @@ function shareResultOnX() {
     "おはツイ投稿日当てクイズ",
     scoreText,
     message,
-    ""
+    "\n"
   ].join("\n");
 
   const intentUrl = new URL("https://twitter.com/intent/tweet");
